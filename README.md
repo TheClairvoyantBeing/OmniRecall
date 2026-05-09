@@ -1,57 +1,62 @@
-# OmniRecall: Your Local Digital Brain
+# OmniRecall: Your Local Digital Brain 🧠
 
-A multimodal, RAG-powered personal intelligence tool that serves as a searchable extension of your memory. **OmniRecall** ingests your Google MyActivity, workspace documents, and visual media, utilizing **Mistral Large 3** to provide context-aware answers about your past digital interactions and research.
+> **Multimodal, RAG-powered personal intelligence tool for digital memory retrieval.**
 
-## 🚀 Quick Start (Step-by-Step)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.11-blue.svg)
+![AI](https://img.shields.io/badge/Mistral-Large_3-purple.svg)
+![VectorDB](https://img.shields.io/badge/ChromaDB-latest-orange.svg)
 
-Follow these steps to get the tool running on your system:
+OmniRecall serves as a searchable extension of your memory. It ingests Google MyActivity, workspace documents, and visual media, using **Mistral Large 3** and **NVIDIA NIM** to provide context-aware answers about your past digital interactions.
 
-### 1. Set up a Virtual Environment
-This keeps the project dependencies isolated from your main system.
+## 🏗️ Architecture
+```mermaid
+graph TD
+    A[Google MyActivity / Docs / Images] --> B[Ingestion Pipeline]
+    B --> C[Mistral Vision / Text Extractors]
+    C --> D[ChromaDB Vector Store]
+    D --> E[RAG Query Engine]
+    E --> F[Mistral Large 3 / NVIDIA NIM]
+    F --> G[Contextual Answer]
+```
 
-```powershell
-# Create the virtual environment
+## ✨ Features
+- **Multimodal Ingestion:** Supports PDF, HTML, Markdown, and Images (Vision-powered).
+- **RAG-Powered:** Contextual retrieval from your own data for accurate answers.
+- **Privacy-First:** Local indexing with ChromaDB.
+- **Enterprise Polish:** Modular design with ingestion, search, and storage layers.
+
+## 🛠️ Tech Stack
+- **LLM:** Mistral Large 3 via NVIDIA NIM
+- **Embeddings:** Sentence Transformers
+- **Vector Store:** ChromaDB
+- **Parsing:** BeautifulSoup4, PDFPlumber, Mistral Vision
+
+## 🚀 Quick Start
+### With Docker (Recommended)
+```bash
+# Build the image
+docker build -t omnirecall .
+
+# Run a search (requires .env with NVIDIA_API_KEY)
+docker run --env-file .env omnirecall search "What did I research yesterday?"
+```
+
+### Manual Setup
+```bash
+# 1. Setup venv
 python -m venv venv
-
-# Activate the virtual environment
 .\venv\Scripts\Activate.ps1
+
+# 2. Install deps
+pip install -r requirements.txt
+
+# 3. Ingest data
+python -m src.main ingest my_docs/
+
+# 4. Search
+python -m src.main search "Explain the project structure."
 ```
 
-### 2. Install Dependencies
-Install all required libraries inside the activated environment.
-
-```powershell
-pip install sentence-transformers chromadb beautifulsoup4 pdfplumber python-dotenv requests
-```
-
-### 3. Configure the Environment (.env)
-Create a `.env` file and add your NVIDIA API Key.
-
-**Command to create `.env` via PowerShell:**
-```powershell
-echo "NVIDIA_API_KEY=your_key_here" > .env
-```
-*Note: Open the `.env` file and replace `your_key_here` with your actual key from [build.nvidia.com](https://build.nvidia.com/).*
-
-### 4. Ingest and Search
-Place your documents in the root or a folder, then:
-
-```powershell
-# Ingest a single file (HTML, PDF, MD, TXT, or Image)
-python -m src.main ingest MyActivity.html
-
-# Ingest an entire directory (like your docs folder) recursively
-python -m src.main ingest docs --recursive
-
-# Search your history and documentation
-python -m src.main search "What are the core design principles mentioned in my docs?"
-```
-
-## 📸 Image & Document Support
-The tool now supports:
-- **Documents**: `.html`, `.pdf`, `.md`, `.txt`
-- **Images**: `.jpg`, `.jpeg`, `.png` (Uses Mistral Vision to explain and index the visual content)
-- [Stack](docs/STACK.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Design](docs/DESIGN.md)
-- [Setup Guide](docs/SETUP.md)
+## 📄 License
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
