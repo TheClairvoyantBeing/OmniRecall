@@ -1,9 +1,13 @@
 import base64
 import os
-import requests
+try:
+    import requests
+except ImportError:
+    requests = None
+
 from src.llm.mistral_client import MistralClient
 
-def encode_image(image_path):
+def encode_image(image_path: str) -> str:
     """
     Encodes an image to base64 string.
     """
@@ -14,7 +18,7 @@ class ImageParser:
     def __init__(self, llm_client=None):
         self.llm = llm_client or MistralClient()
 
-    def describe_image(self, image_path):
+    def describe_image(self, image_path: str) -> str:
         """
         Uses Mistral Vision to generate a detailed description of the image.
         """
@@ -23,17 +27,19 @@ class ImageParser:
 
         base64_image = encode_image(image_path)
         
-        # Mistral multimodal payload structure
         prompt = "Analyze this image in detail. Describe what is happening, any text visible, and the overall context for a searchable digital memory."
         
-        # We need to modify MistralClient to support images or add a specific method here
-        # For now, let's implement the specific call here using the client's auth data
+        if not getattr(self.llm, 'api_key', None):
+            return f"[Offline Image Ingestion] Image {os.path.basename(image_path)} encoded ({len(base64_image)} b64 bytes). NVIDIA_API_KEY required for multimodal vision synthesis."
+
+        if requests is None:
+            return "[OmniRecall Error] 'requests' package is not installed."
+
         headers = {
             "Authorization": f"Bearer {self.llm.api_key}",
             "Accept": "application/json"
         }
 
-        # Multimodal message format for Mistral (NVIDIA API version)
         messages = [
             {
                 "role": "user",
@@ -56,14 +62,8 @@ class ImageParser:
         }
 
         try:
-            response = requests.post(self.llm.invoke_url, headers=headers, json=payload)
+            response = requests.post(self.llm.invoke_url, headers=headers, json=payload, timeout=30)
             response.raise_for_status()
             return response.json()['choices'][0]['message']['content']
         except Exception as e:
-            return f"Error analyzing image {image_path}: {e}"
-
-if __name__ == "__main__":
-    # Test
-    # parser = ImageParser()
-    # print(parser.describe_image("test_image.jpg"))
-    pass
+            return f"Error calling Vision API: {e}"
